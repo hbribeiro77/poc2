@@ -576,6 +576,16 @@ O sistema está integrado no `layout.js` raiz através do `ChatManagerProvider`,
 
 17. **Histórico de Atividades (`/historico-atividades`)** - *VER item 13 acima (consolidado)*
 
+19. **Conciliação (`/conciliacao`)**
+    *   Entrada no hub **Central de Protótipos**.
+    *   Página baseada em `/pasta`, com título **Pasta DIREITO CIVIL / Família / Casamento / Dissolução** (campo `area` do `PastaHeader`).
+    *   Visão Geral sempre visível; layout de Dados da Pasta fixo em “atual” (sem seletor); sem botão WhatsApp na aba Atendimentos; cabeçalho sem telefone/ícone WhatsApp nos assistidos (`ocultarTelefoneEWhatsappDosAssistidosNoCabecalho`).
+    *   **Separação Atendimentos × Eventos (PoC mock):** atendimentos = contato real; eventos em seção própria + modal “Novo evento”. **Termo de entendimento**: quem propôs, dívida original, valor da proposta, aceita/recusada; se aceita, calcula **economia estimada** (dívida − proposta). Inicial = **peça** na timeline.
+    *   **Arquivamento:** motivos incluem Conciliação plenamente/parcialmente exitosa; ao escolher, lança evento correspondente na Visão Geral (não há mais evento manual “arquivamento da demanda”).
+    *   **Narrativa mock:** atendimento → ofícios → sessão → termos (Banrisul R$9k→R$5k aceito / Santander recusado) → encaminhamento ajuizamento. Sem peça nesta pasta (inicial judicial não é elaborada aqui); aba Peças vazia. Observações na aba Observações (`rgb(95, 61, 196)`).
+    *   **Visão Geral** (`ConciliacaoLinhaDoTempoUnificadaAtendimentosEEventos`): coluna **Evento**; atendimento e peça no mesmo layout (texto + tarefa opcional + botão pill — teal / `#e67e22`).
+    *   **Encerramento:** arquivar exibe faixa cinza, bloqueia novos lançamentos e dispara toast de **valores econômicos simulados**.
+
 18. **Facilitador – Modo de Reunião com post-its (`FacilitadorModoReuniaoComPostIts.js`)**
     *   Atalhos (evita conflito com Chrome): **Ctrl+Alt+M** painel modo reunião; **Ctrl+Alt+N** novo post-it.
     *   Overlay do facilitador em páginas da PoC com post-its arrastáveis; estado persistido em `localStorage` por rota.

@@ -252,6 +252,31 @@ export default function HomePage() {
           </Card>
         </Grid.Col>
 
+        {/* Card Conciliação */}
+        <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
+          <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">
+            <Group justify="space-between" mt="md" mb="xs">
+              <Title order={5}>Conciliação</Title>
+            </Group>
+
+            <Text size="sm" c="dimmed" mb="md">
+              Protótipo de pasta para fluxo de conciliação (Família / Casamento / Dissolução).
+            </Text>
+
+            <Button
+              variant="light"
+              color="blue"
+              fullWidth
+              mt="auto"
+              radius="md"
+              component={Link}
+              href="/conciliacao"
+            >
+              Acessar Conciliação
+            </Button>
+          </Card>
+        </Grid.Col>
+
         {/* Card Minuta IA Inicial */}
         <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
           <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">

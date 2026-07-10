@@ -5,10 +5,16 @@ import { Box, Title, Text, Group, ThemeIcon, Button, Menu, Alert } from '@mantin
 import { IconFileText, IconPlus, IconEdit, IconUpload, IconStar, IconFiles, IconInfoCircle, IconSparkles } from '@tabler/icons-react';
 import PecaParaAprovarCard from '../PecaParaAprovarCard/PecaParaAprovarCard';
 import PortalIaModal from '../PortalIaModal/PortalIaModal';
-import pecasData from '../../data/pecas-para-aprovar-data.json';
+import pecasDataPadrao from '../../data/pecas-para-aprovar-data.json';
 
-export default function PecaseOficiosList() {
+/**
+ * @param {object} props
+ * @param {Array|undefined} props.pecas — se informado, usa esta lista (ex.: [] na PoC Conciliação);
+ *   se omitido, mantém o mock padrão de outras pastas.
+ */
+export default function PecaseOficiosList({ pecas }) {
   const [portalIaModalOpened, setPortalIaModalOpened] = useState(false);
+  const pecasParaExibir = pecas !== undefined ? pecas : pecasDataPadrao;
 
   return (
     <Box mt="xl" p="md" bg="white" style={{ borderRadius: '8px', border: '1px solid #e9ecef' }}>
@@ -56,13 +62,13 @@ export default function PecaseOficiosList() {
         </Menu>
       </Group>
 
-      {pecasData.length === 0 ? (
+      {pecasParaExibir.length === 0 ? (
         <Alert variant="light" color="blue" icon={<IconInfoCircle size={16} />} mt="md">
           Ainda não há peças para esta pasta.
         </Alert>
       ) : (
         <Box>
-          {pecasData.map((peca) => (
+          {pecasParaExibir.map((peca) => (
             <PecaParaAprovarCard key={peca.id} peca={peca} />
           ))}
         </Box>

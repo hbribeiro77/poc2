@@ -37,6 +37,8 @@ const AtendimentosPastaTable = ({
   setAtendimentosItemsPerPage,
   onNewWhatsapp,
   onEdit,
+  onNovoAtendimento,
+  desabilitarNovoAtendimento = false,
 }) => {
   const totalAtendimentosPages = Math.ceil(atendimentos.length / parseInt(atendimentosItemsPerPage, 10));
 
@@ -201,7 +203,17 @@ const AtendimentosPastaTable = ({
             WhatsApp
           </Button>
         )}
-        <Button color="teal" leftSection={<IconPlus size={18} />}>
+        <Button
+          color="teal"
+          leftSection={<IconPlus size={18} />}
+          onClick={onNovoAtendimento}
+          disabled={desabilitarNovoAtendimento}
+          title={
+            desabilitarNovoAtendimento
+              ? 'Pasta arquivada — novos atendimentos desabilitados'
+              : 'Novo atendimento'
+          }
+        >
           Novo atendimento
         </Button>
       </Group>

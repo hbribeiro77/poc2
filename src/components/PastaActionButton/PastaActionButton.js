@@ -9,14 +9,35 @@ import {
 } from '@mantine/core';
 import { IconAlertTriangle } from '@tabler/icons-react';
 
-export default function PastaActionButton({ title, icon: Icon, count, alert, onClick, isActive = false }) {
+/** Cor da aba Observações (rgb 95, 61, 196). */
+const COR_ABA_OBSERVACOES = 'rgb(95, 61, 196)';
+const COR_ABA_OBSERVACOES_BORDA = 'rgba(95, 61, 196, 0.45)';
+
+export default function PastaActionButton({
+  title,
+  icon: Icon,
+  count,
+  alert,
+  onClick,
+  isActive = false,
+  accentColor,
+}) {
   const theme = useMantineTheme();
+  const isObservacoes = title === 'Observações';
+  const corAcento = accentColor || (isObservacoes ? COR_ABA_OBSERVACOES : null);
+  const corBordaInativa = isObservacoes ? COR_ABA_OBSERVACOES_BORDA : theme.colors.blue[3];
 
   // Definir cores com base no estado isActive
-  const buttonBackgroundColor = isActive ? theme.colors.blue[6] : theme.white;
-  const buttonTextColor = isActive ? theme.white : theme.colors.blue[6];
-  const buttonBorderColor = isActive ? theme.colors.blue[6] : theme.colors.blue[3];
-  const countColor = isActive ? theme.white : theme.colors.blue[6];
+  const buttonBackgroundColor = isActive
+    ? corAcento || theme.colors.blue[6]
+    : theme.white;
+  const buttonTextColor = isActive
+    ? theme.white
+    : corAcento || theme.colors.blue[6];
+  const buttonBorderColor = isActive
+    ? corAcento || theme.colors.blue[6]
+    : corBordaInativa;
+  const countColor = isActive ? theme.white : corAcento || theme.colors.blue[6];
 
   return (
     <UnstyledButton

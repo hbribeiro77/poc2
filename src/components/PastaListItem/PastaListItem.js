@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Paper, Group, Text, Badge, ActionIcon, Stack, Title, Box, useMantineTheme, Radio, Textarea } from '@mantine/core';
+import { Paper, Group, Text, Badge, ActionIcon, Stack, Title, Box, useMantineTheme } from '@mantine/core';
 import { IconFolder, IconPlus, IconArrowDown, IconArchive, IconArchiveOff, IconBrandWhatsapp } from '@tabler/icons-react';
 import ModalConfirmacaoAssustadora from '../ConfirmActionModal/ModalConfirmacaoAssustadora'; // Importar o modal
 
@@ -86,13 +86,6 @@ export default function PastaListItem({ pasta, onUnarchive, onChatClick, onArchi
       handleWhatsappMiddleClick();
     }
   };
-
-  const motivosArquivamento = [
-    'Trânsito em Julgado / Cumprimento de Sentença Finalizado',
-    'Acordo Homologado Judicialmente',
-    'Desistência da Ação / Extinção do Processo',
-    'Remessa para Outro Juízo / Declínio de Competência'
-  ];
 
   return (
     <Paper p="md" radius="md" shadow="xs" style={paperStyle}>

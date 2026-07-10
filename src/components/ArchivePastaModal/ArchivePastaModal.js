@@ -6,10 +6,14 @@ import { IconAlertCircle } from '@tabler/icons-react';
 import ModalConfirmacaoAssustadora from '../ConfirmActionModal/ModalConfirmacaoAssustadora';
 
 const motivosArquivamento = [
-  'Conclusão do Caso/Atendimento',
-  'Perda de Contato com o Assistido',
-  'Encaminhamento para Outro Órgão/Setor',
-  'Arquivamento Administrativo',
+  'Trânsito em julgado de processo',
+  'Habilitação de advogado(a)',
+  'Desistência ou desinteresse do(a) assistido(a)',
+  'Solução extrajudicial',
+  'Conciliação plenamente exitosa',
+  'Conciliação parcialmente exitosa',
+  'Dispensa de atuação',
+  'Hipossuficiência não caracterizada',
 ];
 
 export default function ArchivePastaModal({ opened, onClose, onConfirm }) {
@@ -32,6 +36,10 @@ export default function ArchivePastaModal({ opened, onClose, onConfirm }) {
       observacao: archiveObservation,
     });
   };
+
+  const motivoGeraEventoNaTimeline =
+    motivoSelecionado === 'Conciliação plenamente exitosa' ||
+    motivoSelecionado === 'Conciliação parcialmente exitosa';
 
   return (
     <ModalConfirmacaoAssustadora
@@ -59,7 +67,13 @@ export default function ArchivePastaModal({ opened, onClose, onConfirm }) {
             ))}
           </Stack>
         </Radio.Group>
-        
+
+        {motivoGeraEventoNaTimeline ? (
+          <Text size="xs" c="dimmed">
+            Este motivo lançará automaticamente o evento correspondente na Visão Geral.
+          </Text>
+        ) : null}
+
         <Textarea
           label="Observação adicional (opcional):"
           placeholder="Forneça um contexto adicional para o arquivamento."
@@ -76,4 +90,4 @@ export default function ArchivePastaModal({ opened, onClose, onConfirm }) {
       </Stack>
     </ModalConfirmacaoAssustadora>
   );
-} 
+}

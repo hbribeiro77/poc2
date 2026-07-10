@@ -18,7 +18,7 @@ import {
   IconTrash, IconPlus, IconUser, IconMessageChatbot, IconFileText,
   IconLicense, IconFile, IconMessageCircle, IconScale, IconInfoCircle, IconChevronLeft,
   IconAlertTriangle, IconArchive, IconArchiveOff, IconFileDescription, IconNotes, IconClipboardText,
-  IconBrandWhatsapp, IconLayoutDashboard, IconDotsVertical
+  IconBrandWhatsapp, IconLayoutDashboard, IconDotsVertical, IconCalendarEvent
 } from '@tabler/icons-react';
 
 // IMPORTA o componente PastaActionButton de seu novo local
@@ -27,7 +27,20 @@ import SendMessageModal from '../SendMessageModal/SendMessageModal';
 import { useChatManager } from '../../hooks/useChatManager';
 
 // --- Componente Principal PastaHeader ---
-export default function PastaHeader({ pastaData, onOpenReactivateConfirmModal, onOpenArchiveModal, dadosLayout, onSectionSelect, showVisaoGeralButton }) {
+export default function PastaHeader({
+  pastaData,
+  onOpenReactivateConfirmModal,
+  onOpenArchiveModal,
+  dadosLayout,
+  onSectionSelect,
+  showVisaoGeralButton,
+  /** PoC Conciliação: exibe botão Eventos (atos procedimentais). */
+  showEventosButton = false,
+  /** Seção ativa da pasta (highlight). Se omitido, cai no legado `dadosLayout`. */
+  activeSection,
+  /** Quando true: no cabeçalho só nome + relação (sem telefone nem ícone WhatsApp). */
+  ocultarTelefoneEWhatsappDosAssistidosNoCabecalho = false,
+}) {
   const { openChat } = useChatManager();
   const [isDadosVisible, setIsDadosVisible] = useState(false);
   const [editedArea, setEditedArea] = useState(pastaData?.area || '');
@@ -55,14 +68,9 @@ export default function PastaHeader({ pastaData, onOpenReactivateConfirmModal, o
   const isAtiva = pastaData.status === 'Ativa';
   const archiveButtonLabel = isAtiva ? 'Arquivar Pasta' : 'Desarquivar Pasta';
   const ArchiveIcon = isAtiva ? IconArchive : IconArchiveOff;
-
-  // Motivos de arquivamento
-  const motivosArquivamento = [
-    'Conclusão do Caso/Atendimento',
-    'Perda de Contato com o Assistido',
-    'Encaminhamento para Outro Órgão/Setor',
-    'Arquivamento Administrativo'
-  ];
+  /** Preferência Conciliar/pasta nova: seção explícita; `/pasta` legado ainda usa dadosLayout. */
+  const secaoAtivaParaHighlightDosBotoes =
+    typeof activeSection === 'string' ? activeSection : dadosLayout;
 
   // Função para formatar a data/hora para o tooltip
   const formatTimestamp = (timestamp) => {
@@ -267,29 +275,46 @@ export default function PastaHeader({ pastaData, onOpenReactivateConfirmModal, o
               <ThemeIcon variant="light" size="lg" radius="xl"><IconUser stroke={1.5} /></ThemeIcon>
               <Stack gap={2}>
                   {pastaData.contatos && pastaData.contatos.map((contato) => {
-                    const relacao = contato.relacao === 'Assistido Principal' ? 'Assistido' : 'Familiar';
+                    const relacaoRaw = (contato.relacao || '').toLowerCase();
+                    const ehAssistidoPrincipal = contato.relacao === 'Assistido Principal';
+                    const ehParteAdversa =
+                      !ehAssistidoPrincipal &&
+                      (relacaoRaw.includes('parte adversa') ||
+                        relacaoRaw.includes('credor') ||
+                        relacaoRaw.includes('adversa'));
+                    const relacaoLabel = ehAssistidoPrincipal
+                      ? 'Assistido'
+                      : ehParteAdversa
+                        ? 'Parte adversa'
+                        : 'Familiar';
                     return (
                       <Box key={contato.id} mb={8}>
                         <Group gap="xs" align="baseline">
-                          <Text fw={500} size="sm">{contato.nome}</Text>
-                          <Group gap={4} align="center">
-                            <Text size="xs" c="dimmed">{contato.telefone}</Text>
-                            {contato.hasWhatsapp && (
-                              <ActionIcon
-                                variant="subtle"
-                                color="green"
-                                size="sm"
-                                onClick={() => {
-                                  setSelectedContactForMessage(contato);
-                                  setSendMessageModalOpen(true);
-                                }}
-                              >
-                                <IconBrandWhatsapp size={14} color={theme.colors.green[6]} />
-                              </ActionIcon>
-                            )}
-                          </Group>
+                          <Text fw={500} size="sm" c={ehParteAdversa ? 'red' : undefined}>
+                            {contato.nome}
+                          </Text>
+                          {!ocultarTelefoneEWhatsappDosAssistidosNoCabecalho && (
+                            <Group gap={4} align="center">
+                              <Text size="xs" c="dimmed">{contato.telefone}</Text>
+                              {contato.hasWhatsapp && (
+                                <ActionIcon
+                                  variant="subtle"
+                                  color="green"
+                                  size="sm"
+                                  onClick={() => {
+                                    setSelectedContactForMessage(contato);
+                                    setSendMessageModalOpen(true);
+                                  }}
+                                >
+                                  <IconBrandWhatsapp size={14} color={theme.colors.green[6]} />
+                                </ActionIcon>
+                              )}
+                            </Group>
+                          )}
                         </Group>
-                        <Text size="xs" c="dimmed">{relacao}</Text>
+                        <Text size="xs" c={ehParteAdversa ? 'red.6' : 'dimmed'}>
+                          {relacaoLabel}
+                        </Text>
                       </Box>
                     );
                   })}
@@ -331,55 +356,64 @@ export default function PastaHeader({ pastaData, onOpenReactivateConfirmModal, o
                 title="Visão Geral"
                 icon={IconLayoutDashboard}
                 onClick={() => onSectionSelect('visaoGeral')}
-                isActive={dadosLayout === 'visaoGeral'}
+                isActive={secaoAtivaParaHighlightDosBotoes === 'visaoGeral'}
               />
             )}
             <PastaActionButton
               title="Assistidos, parte adversa e qualificação"
               icon={IconUser}
               onClick={() => onSectionSelect('assistidos')}
-              isActive={dadosLayout === 'assistidos'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'assistidos'}
             />
             <PastaActionButton
               title="Atendimentos"
               icon={IconMessageChatbot}
               count={pastaData.counts.atendimentos}
               onClick={() => onSectionSelect('atendimentos')}
-              isActive={dadosLayout === 'atendimentos'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'atendimentos'}
             />
+            {showEventosButton && (
+              <PastaActionButton
+                title="Eventos"
+                icon={IconCalendarEvent}
+                count={pastaData.counts?.eventos}
+                onClick={() => onSectionSelect('eventos')}
+                isActive={secaoAtivaParaHighlightDosBotoes === 'eventos'}
+              />
+            )}
             <PastaActionButton
               title="Peças e ofícios"
               icon={IconFileText}
               count={pastaData.counts.pecas}
               onClick={() => onSectionSelect('pecas')}
-              isActive={dadosLayout === 'pecas'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'pecas'}
             />
             <PastaActionButton
               title="Requisição de certidões"
               icon={IconLicense}
               alert
               onClick={() => onSectionSelect('certidoes')}
-              isActive={dadosLayout === 'certidoes'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'certidoes'}
             />
             <PastaActionButton
               title="Documentos"
               icon={IconFile}
               count={pastaData.counts.documentos}
               onClick={() => onSectionSelect('documentos')}
-              isActive={dadosLayout === 'documentos'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'documentos'}
             />
             <PastaActionButton
               title="Observações"
               icon={IconMessageCircle}
               count={pastaData.counts.observacoes}
               onClick={() => onSectionSelect('observacoes')}
-              isActive={dadosLayout === 'observacoes'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'observacoes'}
             />
             <PastaActionButton
               title="Processos"
               icon={IconScale}
               onClick={() => onSectionSelect('processos')}
-              isActive={dadosLayout === 'processos'}
+              isActive={secaoAtivaParaHighlightDosBotoes === 'processos'}
             />
             <PastaActionButton
               title="Dados da pasta"
