@@ -119,6 +119,15 @@ export default function MinutaIaInicialPage() {
     handleCloseReactivateModal();
   };
 
+  const handleSaveDadosPasta = ({ area, assunto, descricao }) => {
+    setPastaData((prev) => ({
+      ...prev,
+      area,
+      assunto,
+      descricao,
+    }));
+  };
+
   const handleSectionSelect = (section) => {
     setActivePastaSection(prevSection => prevSection === section ? null : section);
   };
@@ -203,6 +212,7 @@ export default function MinutaIaInicialPage() {
             pastaData={pastaData}
             onOpenArchiveModal={handleOpenArchiveModal}
             onOpenReactivateConfirmModal={handleOpenReactivateModal}
+            onSaveDadosPasta={handleSaveDadosPasta}
             dadosLayout={selectedLayout}
             onSectionSelect={handleSectionSelect}
             showVisaoGeralButton={showVisaoGeral}

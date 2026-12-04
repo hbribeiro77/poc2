@@ -1,5 +1,6 @@
 import React from 'react';
 import { render, screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import '@testing-library/jest-dom';
 import { MantineProvider } from '@mantine/core';
 import PastaHeader from './PastaHeader';
@@ -55,15 +56,26 @@ const mockPastaDataAtiva = {
   area: "Cível",
   assistido: "BART SIMPSON",
   assunto: "DIREITO DA SAÚDE",
+  descricao: "Texto original da descrição da pasta",
   status: "Ativa",
   processo: "5000260-33.2019.8.21.0109",
   motivoArquivamento: null,
   lastStatusChangeBy: null,
   lastStatusChangeAt: null,
+  contatos: [
+    {
+      id: 'assistido_principal',
+      nome: 'BART SIMPSON',
+      relacao: 'Assistido Principal',
+      telefone: '(55) 99999-0000',
+      hasWhatsapp: false,
+    },
+  ],
   counts: {
     atendimentos: 2,
     pecas: 5,
     documentos: 10,
+    observacoes: 0,
   }
 };
 
@@ -71,6 +83,12 @@ describe('PastaHeader', () => {
   beforeEach(() => {
     // Limpa mocks antes de cada teste
     jest.clearAllMocks();
+    // ScrollArea (Mantine) exige ResizeObserver no jsdom
+    global.ResizeObserver = class {
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+    };
   });
 
   test('deve renderizar informações básicas da pasta (assistido, processo)', async () => {
@@ -106,5 +124,33 @@ describe('PastaHeader', () => {
     // ou verificando a cor verde, mas buscar pelo texto é um bom começo.
   });
 
-  // Próximos testes aqui...
+  test('ao salvar Dados da Pasta, propaga área, assunto e descrição via onSaveDadosPasta', async () => {
+    const user = userEvent.setup();
+    const onSaveDadosPasta = jest.fn();
+
+    renderWithProvider(
+      <PastaHeader
+        pastaData={mockPastaDataAtiva}
+        onArchiveReasonSelected={mockOnArchiveReasonSelected}
+        onOpenReactivateConfirmModal={mockOnOpenReactivateConfirmModal}
+        dadosLayout="atual"
+        onSaveDadosPasta={onSaveDadosPasta}
+      />
+    );
+
+    expect(screen.getByText(mockPastaDataAtiva.descricao)).toBeInTheDocument();
+
+    await user.click(screen.getByText('Dados da pasta'));
+
+    const campoDescricao = screen.getByLabelText('Descrição adicional');
+    await user.clear(campoDescricao);
+    await user.click(screen.getByRole('button', { name: 'Salvar' }));
+
+    expect(onSaveDadosPasta).toHaveBeenCalledTimes(1);
+    expect(onSaveDadosPasta).toHaveBeenCalledWith({
+      area: mockPastaDataAtiva.area,
+      assunto: mockPastaDataAtiva.assunto,
+      descricao: '',
+    });
+  });
 }); 

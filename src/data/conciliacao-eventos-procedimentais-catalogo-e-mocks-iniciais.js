@@ -6,6 +6,8 @@
  * - arquivamento da pasta (plenamente/parcialmente exitosa) lança evento automático na timeline
  */
 
+import { eventoDoCatalogoProjetoParec } from './parec-eventos-catalogo-familias-e-tipos';
+
 /** Lista plana (compatível com Select do Mantine e labels). */
 export const CATALOGO_TIPOS_EVENTO_PROCEDIMENTAL_CONCILIACAO = [
   // Procedimentais clássicos
@@ -57,6 +59,8 @@ export function labelDoTipoEventoProcedimentalConciliacao(tipoEvento) {
     (item) => item.value === tipoEvento
   )?.label;
   if (noCatalogo) return noCatalogo;
+  const parec = eventoDoCatalogoProjetoParec(tipoEvento)?.etiqueta;
+  if (parec) return parec;
   const auto = Object.values(TIPOS_EVENTO_AUTO_POR_MOTIVO_ARQUIVAMENTO_CONCILIACAO).find(
     (item) => item.value === tipoEvento
   )?.label;

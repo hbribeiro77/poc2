@@ -10,8 +10,16 @@ const nextConfig = {
   },
   // Configurações para builds mais robustos
   experimental: {
-    // Otimizações para build
-    optimizePackageImports: ['@mantine/core', '@mantine/hooks'],
+    // Tree-shake de barrels grandes (dev + build mais leves)
+    optimizePackageImports: [
+      '@mantine/core',
+      '@mantine/hooks',
+      '@mantine/dates',
+      '@mantine/notifications',
+      '@mantine/dropzone',
+      '@mantine/tiptap',
+      '@tabler/icons-react',
+    ],
   },
   // Configuração para produção
   output: 'standalone',

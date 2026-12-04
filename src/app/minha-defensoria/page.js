@@ -6,7 +6,6 @@ import {
   Text,
   Box,
   Title,
-  ThemeIcon,
   Image,
   Card,
   Flex,
@@ -31,10 +30,8 @@ import Link from 'next/link';
 import {
   IconUserCircle,
   IconX,
-  IconPlus,
   IconPlaylistAdd,
   IconUserOff,
-  IconUsers,
   IconAlertTriangle,
   IconInfoCircle,
   IconCalendar,
@@ -44,10 +41,15 @@ import {
 import equipesData from '../../data/dadosEquipesDefensorias.json';
 // Importa o novo componente da tabela
 import EquipeTrabalhoTable from '../../components/EquipeTrabalhoTable/EquipeTrabalhoTable';
+import QuadroTarefasDefensoria from '../../components/QuadroTarefasDefensoria/QuadroTarefasDefensoria';
+import { useQuadrosTarefasDefensoria } from '../../hooks/useQuadrosTarefasDefensoria';
+import { tarefaEhDoSetor } from '../../utils/quadro-tarefas-regras';
+import { FUNCAO_ORGANIZADOR_QUADRO } from '../../data/quadro-tarefas-defensoria-mocks';
 // IMPORTA o novo componente de botões de ação
 import DefensoriaActionButtons from '../../components/DefensoriaActionButtons/DefensoriaActionButtons';
 import MinhaDefensoriaNavegacaoSecoesEmCartoesComIconeEBadge, {
   CHAVES_SECOES_MINHA_DEFENSORIA,
+  PainelSecaoMinhaDefensoria,
 } from '../../components/MinhaDefensoriaNavegacaoSecoesEmCartoesComIconesEBadge/MinhaDefensoriaNavegacaoSecoesEmCartoesComIconeEBadge';
 
 // Definição das descrições das funções para o tooltip do cabeçalho da seção
@@ -55,7 +57,8 @@ const funcoesDescricoes = {
   "Gerente de Defensoria": "Pode adicionar/remover usuários, adicionar/remover suas funções e gerenciar a defensoria.",
   "Revisor de Atendimento": "Pode revisar os atendimentos registrados.",
   "Revisor de Peça": "Pode revisar as peças processuais elaboradas.",
-  "Administrador de agenda": "Pode configurar e gerenciar a agenda de atendimentos da defensoria."
+  "Administrador de agenda": "Pode configurar e gerenciar a agenda de atendimentos da defensoria.",
+  [FUNCAO_ORGANIZADOR_QUADRO]: "Pode criar e configurar o quadro de tarefas e distribuir tarefas à equipe, sem gerenciar usuários."
 };
 
 // Clonar os dados importados para evitar mutação direta do objeto importado
@@ -123,10 +126,9 @@ export default function MinhaDefensoriaPage() {
 
   const listaPlanaOitoDefensoriasValorELabelIdenticos = useMemo(
     () =>
-      Array.from({ length: 8 }, (_, i) => {
-        const value = `${i + 1}ª DEFENSORIA PÚBLICA ESPECIALIZADA DO JÚRI DO FORO CENTRAL`;
-        return { value, label: value };
-      }),
+      Object.keys(equipesPorDefensoria)
+        .filter((nome) => nome !== '_genericTeam')
+        .map((nome) => ({ value: nome, label: nome })),
     []
   );
 
@@ -193,7 +195,7 @@ export default function MinhaDefensoriaPage() {
   // Estado para controlar a visibilidade dos botões de ação do módulo
   const [mostrarBotoesAcao, setMostrarBotoesAcao] = useState(false); 
 
-  const funcoesDisponiveisParaAdicao = ["Gerente de Defensoria", "Revisor de Atendimento", "Revisor de Peça", "Administrador de agenda"];
+  const funcoesDisponiveisParaAdicao = ["Gerente de Defensoria", "Revisor de Atendimento", "Revisor de Peça", "Administrador de agenda", FUNCAO_ORGANIZADOR_QUADRO];
 
   // Efeito para simular o carregamento inicial
   useEffect(() => {
@@ -236,17 +238,26 @@ export default function MinhaDefensoriaPage() {
 
   }, [selectedDefensoria]); // Dependência principal é selectedDefensoria
 
+  const { estado: estadoQuadros, alterarEstado: alterarEstadoQuadros, restaurarDemonstracao } = useQuadrosTarefasDefensoria();
+  const quantidadeTarefasAbertas = estadoQuadros.tarefas.filter(
+    (tarefa) =>
+      tarefaEhDoSetor(tarefa, selectedDefensoria) && tarefa.situacao !== 'concluida'
+  ).length;
+  const funcoesUsuarioLogado =
+    teamMembers.find((membro) => membro.id === loggedUser.id)?.funcoes.map((funcao) => funcao.nome) || [];
+
   /** Contadores exibidos nos badges dos cartões (PoC: parte fixa / demonstração). */
   const mapaBadgesContagemSecoesMinhaDefensoriaParaCartoesNavegacao = useMemo(
     () => ({
       equipeCount: teamMembers.length,
+      quadroTarefasCount: quantidadeTarefasAbertas,
       smsCount: 1,
       solicitacoesCount: 0,
       pecasCount: 0,
       promptsCount: 0,
       assistidosCount: 0,
     }),
-    [teamMembers.length]
+    [teamMembers.length, quantidadeTarefasAbertas]
   );
 
   /** Humberto na equipe da defensoria atualmente carregada → pode ver SMS, favoritos etc.; senão só Equipe (leitura). */
@@ -482,7 +493,7 @@ export default function MinhaDefensoriaPage() {
         </Box>
 
         {/* Coluna Direita (Conteúdo da Nova Página) */}
-        <Box style={{ flex: 1 }}>
+        <Box style={{ flex: 1, minWidth: 0 }}>
           <Card shadow="sm" padding={0} radius="md" withBorder>
             <Box p="lg">
               <Group justify="space-between" align="center" mb="xl">
@@ -505,6 +516,7 @@ export default function MinhaDefensoriaPage() {
               />
 
               <MinhaDefensoriaNavegacaoSecoesEmCartoesComIconeEBadge
+                defensoriaSelecionada={selectedDefensoria}
                 secaoAtivaChaveSlug={secaoMinhaDefensoriaAtivaSlug}
                 aoAlterarSecaoAtivaSomenteCliente={setSecaoMinhaDefensoriaAtivaSlug}
                 badgesNumerosPorPropriedadeNome={mapaBadgesContagemSecoesMinhaDefensoriaParaCartoesNavegacao}
@@ -530,123 +542,145 @@ export default function MinhaDefensoriaPage() {
                 </Alert>
               )}
 
-              {secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.EQUIPE &&
-                (isLoading ? (
-                  <>
-                    <Group justify="space-between" align="center" mb="md">
-                      <Skeleton height={28} width={280} radius="sm" />
-                      <Skeleton height={36} width={140} radius="sm" />
-                    </Group>
-                    <Stack gap="xs">
-                      <Skeleton height={40} radius="sm" />
-                      <Skeleton height={30} radius="sm" />
-                      <Skeleton height={30} radius="sm" />
-                      <Skeleton height={30} radius="sm" />
-                    </Stack>
-                  </>
-                ) : (
-                  <Box mt="xs">
-                    <Group justify="space-between" align="flex-start" mb="md" wrap="wrap">
-                      <Group gap="sm" align="flex-start">
-                        <ThemeIcon variant="light" size="lg" radius="md" style={{ backgroundColor: 'transparent' }}>
-                          <IconUsers size={22} color="#1c7ed6" />
-                        </ThemeIcon>
-                        <Box>
-                          <Group gap={6} align="center">
-                            <Text fw={600} size="md" c="#1c7ed6">
-                              Equipe de trabalho e suas funções
+              {secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.EQUIPE && (
+                  <PainelSecaoMinhaDefensoria
+                    secao={CHAVES_SECOES_MINHA_DEFENSORIA.EQUIPE}
+                    titulo="Equipe de trabalho e suas funções"
+                    complementoTitulo={
+                      <Tooltip
+                        label={
+                          <>
+                            <Text fw={700} mb={5}>
+                              Funções disponíveis:
                             </Text>
-                            <Tooltip
-                              label={
-                                <>
-                                  <Text fw={700} mb={5}>
-                                    Funções disponíveis:
-                                  </Text>
-                                  {Object.entries(funcoesDescricoes).map(([nome, desc]) => (
-                                    <div key={nome} style={{ marginBottom: '0.5em' }}>
-                                      <Text fw={700} component="span">
-                                        {nome}:
-                                      </Text>
-                                      <Text component="span"> {desc}</Text>
-                                    </div>
-                                  ))}
-                                </>
-                              }
-                              withArrow
-                              multiline
-                              w={300}
-                              position="top-start"
-                              events={{ hover: true, focus: true, touch: true }}
-                            >
-                              <ActionIcon variant="subtle" color="blue" size="sm" radius="xl" aria-label="Sobre as funções">
-                                <IconInfoCircle size={18} />
-                              </ActionIcon>
-                            </Tooltip>
-                          </Group>
-                          <Text size="xs" c="dimmed" mt={4}>
-                            Membros e papéis na defensoria selecionada.
-                          </Text>
-                        </Box>
-                      </Group>
-                      {isUserGerenteNaDefensoriaSelecionada && !showNotInTeamAlert && (
-                        <Button leftSection={<IconPlus size={16} />} onClick={handleAddUsuario}>
+                            {Object.entries(funcoesDescricoes).map(([nome, desc]) => (
+                              <div key={nome} style={{ marginBottom: '0.5em' }}>
+                                <Text fw={700} component="span">
+                                  {nome}:
+                                </Text>
+                                <Text component="span"> {desc}</Text>
+                              </div>
+                            ))}
+                          </>
+                        }
+                        withArrow
+                        multiline
+                        w={300}
+                        position="top-start"
+                        events={{ hover: true, focus: true, touch: true }}
+                      >
+                        <ActionIcon variant="transparent" c="white" size="sm" radius="xl" aria-label="Sobre as funções">
+                          <IconInfoCircle size={18} />
+                        </ActionIcon>
+                      </Tooltip>
+                    }
+                    acao={
+                      !isLoading && isUserGerenteNaDefensoriaSelecionada && !showNotInTeamAlert && (
+                        <Button
+                          onClick={handleAddUsuario}
+                          styles={{ root: { background: '#24523f', border: '1px solid #fff', color: '#fff' } }}
+                        >
                           Adicionar usuário
                         </Button>
-                      )}
-                    </Group>
-                    <Divider mb="md" />
-                    <EquipeTrabalhoTable
-                      teamMembers={teamMembers}
-                      onRemoveFuncao={handleRemoveFuncao}
-                      onAddFuncao={handleOpenAddFuncaoModal}
-                      onRemoveUsuario={handleRemoveUsuario}
-                      acoesHabilitadas={isUserGerenteNaDefensoriaSelecionada && !showNotInTeamAlert}
-                      currentPage={currentPage}
-                      onPageChange={setCurrentPage}
-                      itemsPerPage={itemsPerPage}
-                      onItemsPerPageChange={(value) => {
-                        setItemsPerPage(value);
-                        setCurrentPage(1);
-                      }}
-                      totalItems={teamMembers.length}
-                      onShowUserInfo={handleShowUserInfo}
-                    />
-                  </Box>
+                      )
+                    }
+                  >
+                    {isLoading ? (
+                      <Stack gap="xs">
+                        <Skeleton height={40} radius="sm" />
+                        <Skeleton height={30} radius="sm" />
+                        <Skeleton height={30} radius="sm" />
+                        <Skeleton height={30} radius="sm" />
+                      </Stack>
+                    ) : (
+                      <EquipeTrabalhoTable
+                        teamMembers={teamMembers}
+                        onRemoveFuncao={handleRemoveFuncao}
+                        onAddFuncao={handleOpenAddFuncaoModal}
+                        onRemoveUsuario={handleRemoveUsuario}
+                        acoesHabilitadas={isUserGerenteNaDefensoriaSelecionada && !showNotInTeamAlert}
+                        currentPage={currentPage}
+                        onPageChange={setCurrentPage}
+                        itemsPerPage={itemsPerPage}
+                        onItemsPerPageChange={(value) => {
+                          setItemsPerPage(value);
+                          setCurrentPage(1);
+                        }}
+                        totalItems={teamMembers.length}
+                        onShowUserInfo={handleShowUserInfo}
+                      />
+                    )}
+                  </PainelSecaoMinhaDefensoria>
+                )}
+
+              {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
+                secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.QUADRO_TAREFAS &&
+                (isLoading ? (
+                  <Skeleton height={320} radius="md" />
+                ) : (
+                  <QuadroTarefasDefensoria
+                    key={selectedDefensoria}
+                    secao={CHAVES_SECOES_MINHA_DEFENSORIA.QUADRO_TAREFAS}
+                    estado={estadoQuadros}
+                    alterarEstado={alterarEstadoQuadros}
+                    restaurarDemonstracao={restaurarDemonstracao}
+                    defensoria={selectedDefensoria}
+                    outrasDefensorias={listaPlanaOitoDefensoriasValorELabelIdenticos
+                      .map((opcao) => opcao.value)
+                      .filter((nome) => nome !== selectedDefensoria)}
+                    membros={teamMembers}
+                    nomePessoa={(id) =>
+                      Object.values(equipesPorDefensoria).flat().find((membro) => membro.id === id)?.nome || 'Usuário removido'
+                    }
+                    usuario={loggedUser}
+                    ehGerente={funcoesUsuarioLogado.includes('Gerente de Defensoria')}
+                    ehOrganizador={funcoesUsuarioLogado.includes(FUNCAO_ORGANIZADOR_QUADRO)}
+                  />
                 ))}
 
               {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
                 secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.SMS && (
-                  <Alert variant="light" color="gray" title="SMS recebidos">
-                    Esta seção será integrada aos dados de SMS na PoC. Use os cartões acima para alternar entre módulos.
-                  </Alert>
+                  <PainelSecaoMinhaDefensoria secao={CHAVES_SECOES_MINHA_DEFENSORIA.SMS}>
+                    <Text size="sm" c="dimmed">
+                      Esta seção será integrada aos dados de SMS na PoC. Use os cartões acima para alternar entre módulos.
+                    </Text>
+                  </PainelSecaoMinhaDefensoria>
                 )}
 
               {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
                 secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.SOLICITACOES_DOCUMENTO && (
-                  <Alert variant="light" color="gray" title="Solicitações de documento">
-                    Conteúdo em construção — placeholder para lista de solicitações vinculada à defensoria.
-                  </Alert>
+                  <PainelSecaoMinhaDefensoria secao={CHAVES_SECOES_MINHA_DEFENSORIA.SOLICITACOES_DOCUMENTO}>
+                    <Text size="sm" c="dimmed">
+                      Conteúdo em construção — placeholder para lista de solicitações vinculada à defensoria.
+                    </Text>
+                  </PainelSecaoMinhaDefensoria>
                 )}
 
               {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
                 secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.PECAS_FAVORITAS && (
-                  <Alert variant="light" color="gray" title="Peças favoritas">
-                    Conteúdo em construção — aqui poderão aparecer atalhos às peças marcadas pelo usuário.
-                  </Alert>
+                  <PainelSecaoMinhaDefensoria secao={CHAVES_SECOES_MINHA_DEFENSORIA.PECAS_FAVORITAS}>
+                    <Text size="sm" c="dimmed">
+                      Conteúdo em construção — aqui poderão aparecer atalhos às peças marcadas pelo usuário.
+                    </Text>
+                  </PainelSecaoMinhaDefensoria>
                 )}
 
               {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
                 secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.PROMPTS_TRIAGEM && (
-                  <Alert variant="light" color="gray" title="Prompts de triagem">
-                    Conteúdo em construção — modelo de prompts usados na triagem da defensoria.
-                  </Alert>
+                  <PainelSecaoMinhaDefensoria secao={CHAVES_SECOES_MINHA_DEFENSORIA.PROMPTS_TRIAGEM}>
+                    <Text size="sm" c="dimmed">
+                      Conteúdo em construção — modelo de prompts usados na triagem da defensoria.
+                    </Text>
+                  </PainelSecaoMinhaDefensoria>
                 )}
 
               {usuarioLogadoFazParteDaEquipeNaDefensoriaSelecionada &&
                 secaoMinhaDefensoriaAtivaSlug === CHAVES_SECOES_MINHA_DEFENSORIA.ASSISTIDOS_ATENDIDOS && (
-                  <Alert variant="light" color="gray" title="Assistidos atendidos">
-                    Conteúdo em construção — visão de assistidos relacionados aos atendimentos desta equipe.
-                  </Alert>
+                  <PainelSecaoMinhaDefensoria secao={CHAVES_SECOES_MINHA_DEFENSORIA.ASSISTIDOS_ATENDIDOS}>
+                    <Text size="sm" c="dimmed">
+                      Conteúdo em construção — visão de assistidos relacionados aos atendimentos desta equipe.
+                    </Text>
+                  </PainelSecaoMinhaDefensoria>
                 )}
             </Box>
           </Card>

@@ -277,6 +277,81 @@ export default function HomePage() {
           </Card>
         </Grid.Col>
 
+        {/* Card Conciliação V2 */}
+        <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
+          <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">
+            <Group justify="space-between" mt="md" mb="xs">
+              <Title order={5}>Conciliação V2</Title>
+            </Group>
+
+            <Text size="sm" c="dimmed" mb="md">
+              Cópia da Conciliação para novos desenvolvimentos.
+            </Text>
+
+            <Button
+              variant="light"
+              color="blue"
+              fullWidth
+              mt="auto"
+              radius="md"
+              component={Link}
+              href="/conciliacao-v2"
+            >
+              Acessar Conciliação V2
+            </Button>
+          </Card>
+        </Grid.Col>
+
+        {/* Card Conciliação V3 */}
+        <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
+          <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">
+            <Group justify="space-between" mt="md" mb="xs">
+              <Title order={5}>Conciliação V3</Title>
+            </Group>
+
+            <Text size="sm" c="dimmed" mb="md">
+              Cópia da Conciliação V2 para novos desenvolvimentos.
+            </Text>
+
+            <Button
+              variant="light"
+              color="blue"
+              fullWidth
+              mt="auto"
+              radius="md"
+              component={Link}
+              href="/conciliacao-v3"
+            >
+              Acessar Conciliação V3
+            </Button>
+          </Card>
+        </Grid.Col>
+
+        {/* Card PAREC */}
+        <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
+          <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">
+            <Group justify="space-between" mt="md" mb="xs">
+              <Title order={5}>PAREC</Title>
+            </Group>
+
+            <Text size="sm" c="dimmed" mb="md">
+              Protótipo PAREC (base inicial copiada da Conciliação V3).
+            </Text>
+
+            <Button
+              variant="light"
+              color="blue"
+              fullWidth
+              mt="auto"
+              radius="md"
+              component={Link}
+              href="/parec"
+            >
+              Acessar PAREC
+            </Button>
+          </Card>
+        </Grid.Col>
+
         {/* Card Minuta IA Inicial */}
         <Grid.Col span={{ base: 12, xs: 6, sm: 4 }}>
           <Card shadow="sm" padding="lg" radius="md" withBorder h="100%">

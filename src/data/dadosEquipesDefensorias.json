@@ -1,4 +1,41 @@
 {
+  "Câmara de Autocomposição de Conflitos Cível": [
+    {
+      "id": "defHelena_cam",
+      "nome": "Helena Duarte Farias",
+      "matricula": "410021",
+      "cargo": "Defensor(a) Público(a)",
+      "funcoes": [{ "nome": "Gerente de Defensoria", "removivel": false }]
+    },
+    {
+      "id": "tecHumberto",
+      "nome": "Humberto Borges Ribeiro",
+      "matricula": "3925811",
+      "cargo": "Técnico Administrativo",
+      "funcoes": [{ "nome": "Gerente de Defensoria", "removivel": true }]
+    },
+    {
+      "id": "anaRenata_cam",
+      "nome": "Renata Schmidt",
+      "matricula": "410077",
+      "cargo": "Analista Processual",
+      "funcoes": [{ "nome": "Revisor de Peça", "removivel": true }]
+    },
+    {
+      "id": "tecDaniel_cam",
+      "nome": "Daniel Moura Lopes",
+      "matricula": "410093",
+      "cargo": "Técnico Administrativo",
+      "funcoes": [{ "nome": "Administrador de agenda", "removivel": true }]
+    },
+    {
+      "id": "estBruna_cam",
+      "nome": "Bruna Keller",
+      "matricula": "e410118",
+      "cargo": "Estagiário",
+      "funcoes": []
+    }
+  ],
   "1ª DEFENSORIA PÚBLICA ESPECIALIZADA DO JÚRI DO FORO CENTRAL": [
     {
       "id": "defValeria",

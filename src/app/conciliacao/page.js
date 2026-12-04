@@ -176,6 +176,15 @@ export default function ConciliacaoPage() {
     });
   };
 
+  const handleSaveDadosPasta = ({ area, assunto, descricao }) => {
+    setPastaData((prev) => ({
+      ...prev,
+      area,
+      assunto,
+      descricao,
+    }));
+  };
+
   const handleConfirmReactivate = () => {
     const timestamp = new Date();
     const user = 'Humberto Borges Ribeiro (3925811)';
@@ -330,6 +339,7 @@ export default function ConciliacaoPage() {
               pastaData={pastaDataComContagensSincronizadas}
               onOpenArchiveModal={handleOpenArchiveModal}
               onOpenReactivateConfirmModal={handleOpenReactivateModal}
+              onSaveDadosPasta={handleSaveDadosPasta}
               dadosLayout="atual"
               onSectionSelect={handleSectionSelect}
               showVisaoGeralButton

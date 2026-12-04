@@ -37,10 +37,19 @@ const initialPastaData = {
 };
 
 export default function PastaV2Page() {
-  const [pastaData] = useState(initialPastaData);
+  const [pastaData, setPastaData] = useState(initialPastaData);
   const [selectedLayout, setSelectedLayout] = useState('atual');
   const [activePastaSection, setActivePastaSection] = useState('atendimentos');
   const [showVisaoGeral, setShowVisaoGeral] = useState(false);
+
+  const handleSaveDadosPasta = ({ area, assunto, descricao }) => {
+    setPastaData((prev) => ({
+      ...prev,
+      area,
+      assunto,
+      descricao,
+    }));
+  };
 
   // Dados mockados para atendimentos
   const [atendimentos, setAtendimentos] = useState([
@@ -68,6 +77,7 @@ export default function PastaV2Page() {
           pastaData={pastaData}
           dadosLayout={selectedLayout}
           onSectionSelect={setActivePastaSection}
+          onSaveDadosPasta={handleSaveDadosPasta}
           showVisaoGeralButton={showVisaoGeral}
         />
         {/* Tabela de atendimentos reutilizada */}

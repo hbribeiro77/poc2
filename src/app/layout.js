@@ -6,8 +6,8 @@ import "./globals.css";
 import { ColorSchemeScript, MantineProvider } from '@mantine/core';
 import { Notifications } from '@mantine/notifications';
 import { ChatManagerProvider } from "../contexts/ChatManagerContext";
-import ChatManager from "../components/ChatManager/ChatManager";
-import FacilitadorModoReuniaoComPostIts from "../components/FacilitadorModoReuniaoComPostIts/FacilitadorModoReuniaoComPostIts";
+import ChatManagerCarregamentoDinamicoCliente from "../components/ChatManager/ChatManagerCarregamentoDinamicoCliente";
+import FacilitadorModoReuniaoComPostItsCarregamentoDinamicoCliente from "../components/FacilitadorModoReuniaoComPostIts/FacilitadorModoReuniaoComPostItsCarregamentoDinamicoCliente";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -44,8 +44,8 @@ export default function RootLayout({ children }) {
             >
               {children}
             </div>
-            <ChatManager />
-            <FacilitadorModoReuniaoComPostIts scrollRootSelector="#facilitador-scroll-root" />
+            <ChatManagerCarregamentoDinamicoCliente />
+            <FacilitadorModoReuniaoComPostItsCarregamentoDinamicoCliente scrollRootSelector="#facilitador-scroll-root" />
           </ChatManagerProvider>
         </MantineProvider>
       </body>

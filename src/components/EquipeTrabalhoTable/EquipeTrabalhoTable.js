@@ -14,13 +14,15 @@ import {
   Text
 } from '@mantine/core';
 import { IconX, IconPlaylistAdd, IconUserOff, IconInfoCircle } from '@tabler/icons-react';
+import { FUNCAO_ORGANIZADOR_QUADRO } from '../../data/quadro-tarefas-defensoria-mocks';
 
 // Definição dos tooltips para cada função
 const funcoesTooltips = {
   "Gerente de Defensoria": "Pode adicionar/remover usuários, adicionar/remover suas funções e gerenciar a defensoria.",
   "Revisor de Atendimento": "Pode revisar os atendimentos registrados.",
   "Revisor de Peça": "Pode revisar as peças processuais elaboradas.",
-  "Administrador de agenda": "Pode configurar e gerenciar a agenda de atendimentos da defensoria."
+  "Administrador de agenda": "Pode configurar e gerenciar a agenda de atendimentos da defensoria.",
+  [FUNCAO_ORGANIZADOR_QUADRO]: "Pode criar e configurar o quadro de tarefas e distribuir tarefas à equipe, sem gerenciar usuários."
 };
 
 const MOTIVO_CHAVE_PARA_TEXTO_LEGIVEL_TOOLTIP_BADGE_INDISPONIBILIDADE = {

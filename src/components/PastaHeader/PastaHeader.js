@@ -40,6 +40,8 @@ export default function PastaHeader({
   activeSection,
   /** Quando true: no cabeçalho só nome + relação (sem telefone nem ícone WhatsApp). */
   ocultarTelefoneEWhatsappDosAssistidosNoCabecalho = false,
+  /** Persiste área/assunto/descrição editados em Dados da pasta (atualiza o cabeçalho). */
+  onSaveDadosPasta,
 }) {
   const { openChat } = useChatManager();
   const [isDadosVisible, setIsDadosVisible] = useState(false);
@@ -100,12 +102,12 @@ export default function PastaHeader({
   };
 
   const handleDadosSave = () => {
-    console.log("Salvando Dados da Pasta:", { 
-        area: editedArea, 
-        assunto: editedAssunto, 
-        descricao: editedDescricao 
-    });
-    // Aqui chamaria uma função para atualizar pastaData real (via prop)
+    const dadosAtualizados = {
+      area: editedArea,
+      assunto: editedAssunto,
+      descricao: editedDescricao,
+    };
+    onSaveDadosPasta?.(dadosAtualizados);
     setIsDadosVisible(false);
   };
 
